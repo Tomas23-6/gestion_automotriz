@@ -18,10 +18,23 @@ class AuthRepository {
         }
     }
 }
+private val DEFAULT_PROVIDERS = listOf(
+    ProviderEntity("PROV-01", "Repuestos Santiago SpA", "Carlos Soto", "ventas@repuestossantiago.cl", "+56912345678", "Repuestos Generales"),
+    ProviderEntity("PROV-02", "Frenos y Partes Chile", "Ana María Silva", "contacto@frenoschile.cl", "+56987654321", "Frenos y Suspensión"),
+    ProviderEntity("PROV-03", "Lubricantes del Sur", "Jorge Morales", "pedidos@lubricantesdelsur.cl", "+56955554433", "Aceites y Fluidos")
+)
 
+private val DEFAULT_PRODUCTS = listOf(
+    ProductEntity("ACE-10W40", "Aceite Sintético 10W40 4L", "Bidón de 4 Litros Castrol Edge", "Lubricantes", "Castrol", currentStock = 3, minStock = 5, targetStock = 20, purchasePrice = 18500.0, salePrice = 26900.0, providerId = "PROV-03", locationZone = "A", locationShelf = "Estante 1", locationPosition = "Nivel 2"),
+    ProductEntity("FIL-ACE-01", "Filtro de Aceite Universal", "Filtro metálico motor 1.6-2.0", "Filtros", "Mann Filter", currentStock = 2, minStock = 8, targetStock = 15, purchasePrice = 4500.0, salePrice = 8900.0, providerId = "PROV-01", locationZone = "A", locationShelf = "Estante 2", locationPosition = "Nivel 1"),
+    ProductEntity("PAST-FR-01", "Pastillas de Freno Delanteras", "Juego pastillas cerámicas delanteras", "Frenos", "Brembo", currentStock = 1, minStock = 4, targetStock = 10, purchasePrice = 22000.0, salePrice = 34900.0, providerId = "PROV-02", locationZone = "B", locationShelf = "Estante 3", locationPosition = "Nivel 3"),
+    ProductEntity("LIQ-FR-500", "Líquido de Frenos DOT4 500ml", "Botella 500ml frenos hidráulicos", "Fluidos", "Bosch", currentStock = 12, minStock = 5, targetStock = 20, purchasePrice = 3800.0, salePrice = 6500.0, providerId = "PROV-02", locationZone = "B", locationShelf = "Estante 1", locationPosition = "Nivel 4"),
+    ProductEntity("AMORT-DEL", "Amortiguador Delantero Izq/Der", "Amortiguador de gas reforzado", "Suspensión", "Monroe", currentStock = 0, minStock = 2, targetStock = 6, purchasePrice = 45000.0, salePrice = 68900.0, providerId = "PROV-02", locationZone = "C", locationShelf = "Estante 2", locationPosition = "Nivel 1"),
+    ProductEntity("BUJ-IRID", "Bujía de Iridio Alto Rendimiento", "Pack x4 bujías de iridio", "Encendido", "NGK", currentStock = 4, minStock = 6, targetStock = 16, purchasePrice = 12000.0, salePrice = 18900.0, providerId = "PROV-01", locationZone = "A", locationShelf = "Estante 3", locationPosition = "Nivel 2")
+)
 class InventoryRepository(
     private val db: AppDatabase,
-    private val backendApi: BackendApiService = BackendRetrofitInstance.api
+    private val backendApi: BackendApiService = BackendRetrofitInstance.api,
 ) {
     fun getAllProducts(): Flow<List<ProductEntity>> = db.productDao().getAllProducts()
     fun getLowStockProducts(): Flow<List<ProductEntity>> = db.productDao().getLowStockProducts()
@@ -34,10 +47,33 @@ class InventoryRepository(
             backendApi.getProductos().forEach { db.productDao().insertOrUpdateProduct(it) }
             backendApi.getMovimientos().forEach { db.movementDao().insertMovement(it) }
         }
+        seedMockDataIfNeeded()
+    }
+
+    suspend fun seedMockDataIfNeeded() {
+        if (db.productDao().getProductByCode("ACE-10W40") == null) {
+            seedMockData()
+        }
+    }
+
+    suspend fun seedMockData() {
+        for (prov in DEFAULT_PROVIDERS) {
+            db.providerDao().insertProvider(prov)
+        }
+        for (prod in DEFAULT_PRODUCTS) {
+            db.productDao().insertOrUpdateProduct(prod)
+        }
     }
 
     suspend fun saveProduct(product: ProductEntity) {
-        val saved = runCatching { backendApi.saveProducto(product) }.getOrDefault(product)
+        val exists = db.productDao().getProductByCode(product.code) != null
+        val saved = runCatching {
+            if (exists) {
+                backendApi.updateProducto(product.code, product)
+            } else {
+                backendApi.saveProducto(product)
+            }
+        }.getOrDefault(product)
         db.productDao().insertOrUpdateProduct(saved)
     }
 
@@ -94,12 +130,10 @@ class InventoryRepository(
         )
 
         val remoteResult = runCatching { backendApi.createMovimiento(movement) }
-        if (remoteResult.isFailure) {
-            return Result.failure(Exception("Error al registrar en microservicio: ${remoteResult.exceptionOrNull()?.message}"))
-        }
+        val finalMovement = remoteResult.getOrDefault(movement)
 
         db.productDao().updateStock(code, resultingStock, now)
-        db.movementDao().insertMovement(remoteResult.getOrDefault(movement))
+        db.movementDao().insertMovement(finalMovement)
 
         return Result.success(Unit)
     }

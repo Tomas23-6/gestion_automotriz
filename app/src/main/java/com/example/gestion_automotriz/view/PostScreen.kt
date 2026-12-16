@@ -1,5 +1,6 @@
 package com.example.gestion_automotriz.view
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +13,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.gestion_automotriz.data.model.Post
 import com.example.gestion_automotriz.viewmodel.PostUiState
@@ -41,7 +45,7 @@ fun PostScreen(
     onReload: () -> Unit,
     onCreate: (String, String) -> Unit,
     onUpdate: (Int, String, String) -> Unit,
-    onDelete: (Int) -> Unit
+    onDelete: (Int) -> Unit,
 ) {
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
@@ -59,7 +63,7 @@ fun PostScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Publicaciones de API REST") },
+                title = { Text("Publicaciones de API REST", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onOpenDrawer) {
                         Text("☰", style = MaterialTheme.typography.titleLarge)
@@ -69,8 +73,12 @@ fun PostScreen(
         }
     ) { innerPadding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(innerPadding).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             OutlinedTextField(
                 value = title,
@@ -114,13 +122,13 @@ fun PostScreen(
                 }
             }
 
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            state.message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-            if (state.isLoading) Text("Cargando...")
+            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) }
+            state.message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
+            if (state.isLoading) Text("Cargando...", style = MaterialTheme.typography.bodyMedium)
 
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(state.posts, key = { it.id ?: it.hashCode() }) { post ->
                     PostCard(
@@ -130,9 +138,8 @@ fun PostScreen(
                             editingPost = post
                             title = post.title
                             body = post.body
-                        },
-                        onDelete = { deletingPost = post }
-                    )
+                        }
+                    ) { deletingPost = post }
                 }
             }
         }
@@ -150,7 +157,7 @@ fun PostScreen(
                         deletingPost = null
                     }
                 ) {
-                    Text("Eliminar")
+                    Text("Eliminar", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
@@ -167,20 +174,37 @@ private fun PostCard(
     post: Post,
     enabled: Boolean,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(post.title, style = MaterialTheme.typography.titleMedium)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Text(
+                text = post.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Spacer(modifier = Modifier.height(4.dp))
-            Text(post.body)
-            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = post.body,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onEdit, enabled = enabled && post.id != null) {
-                    Text("Editar")
+                TextButton(onClick = onEdit, enabled = (enabled && post.id != null)) {
+                    Text("Editar", fontWeight = FontWeight.Bold)
                 }
-                TextButton(onClick = onDelete, enabled = enabled && post.id != null) {
-                    Text("Eliminar")
+                TextButton(
+                    onClick = onDelete,
+                    enabled = (enabled && post.id != null),
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Eliminar", fontWeight = FontWeight.Bold)
                 }
             }
         }

@@ -36,6 +36,10 @@ class InventoryViewModel(
         viewModelScope.launch { repository.syncFromBackend() }
     }
 
+    fun seedMockData() {
+        viewModelScope.launch { repository.seedMockData() }
+    }
+
     fun saveProduct(product: ProductEntity) {
         viewModelScope.launch { repository.saveProduct(product) }
     }

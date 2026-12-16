@@ -7,16 +7,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MovimientoFormScreen(
-    onRegisterMovement: suspend (code: String, qty: Int, type: String, reason: String) -> Result<Unit>
+    onRegisterMovement: suspend (code: String, qty: Int, type: String, reason: String) -> Result<Unit>,
 ) {
     var code by remember { mutableStateOf("") }
     var quantity by remember { mutableStateOf("") }
     var type by remember { mutableStateOf("VENTA") }
     var reason by remember { mutableStateOf("") }
     var message by remember { mutableStateOf<String?>(null) }
-    var isError by remember { mutableStateOf(false) }
+    var isError by remember { mutableStateOf(value = false) }
     val scope = rememberCoroutineScope()
 
     val movementTypes = listOf("INGRESO", "VENTA", "CONSUMO", "AJUSTE", "DEVOLUCION")

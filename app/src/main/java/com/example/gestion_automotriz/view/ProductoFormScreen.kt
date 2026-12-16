@@ -26,7 +26,7 @@ fun ProductoFormScreen(
     user: String,
     initialProduct: ProductEntity? = null,
     onSaveProduct: (ProductEntity) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
 ) {
     var code by remember(initialProduct) { mutableStateOf(initialProduct?.code ?: "") }
     var name by remember(initialProduct) { mutableStateOf(initialProduct?.name ?: "") }
@@ -53,7 +53,7 @@ fun ProductoFormScreen(
             .verticalScroll(rememberScrollState())
     ) {
         Text(
-            if (isEditing) "Modificar Producto / Reubicar" else "Registrar Nuevo Producto",
+            if (isEditing) "Modificar Producto / Reubicar ($user)" else "Registrar Nuevo Producto ($user)",
             style = MaterialTheme.typography.titleLarge
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -89,12 +89,12 @@ fun ProductoFormScreen(
                 val saleValue = salePrice.toDoubleOrNull()
                 validationError = when {
                     code.isBlank() || name.isBlank() || category.isBlank() -> "Código, nombre y categoría son obligatorios"
-                    stockValue == null || stockValue < 0 -> "El stock debe ser un número igual o mayor a cero"
-                    minimumValue == null || minimumValue < 0 -> "El stock mínimo debe ser un número igual o mayor a cero"
-                    targetValue == null || targetValue < minimumValue -> "El stock objetivo debe ser mayor o igual al mínimo"
-                    purchaseValue == null || purchaseValue < 0 || saleValue == null || saleValue < 0 ->
+                    (stockValue == null || stockValue < 0) -> "El stock debe ser un número igual o mayor a cero"
+                    (minimumValue == null || minimumValue < 0) -> "El stock mínimo debe ser un número igual o mayor a cero"
+                    (targetValue == null || targetValue < minimumValue) -> "El stock objetivo debe ser mayor o igual al mínimo"
+                    (purchaseValue == null || purchaseValue < 0 || saleValue == null || saleValue < 0) ->
                         "Los precios deben ser números iguales o mayores a cero"
-                    providerId.isBlank() || zone.isBlank() || shelf.isBlank() ->
+                    (providerId.isBlank() || zone.isBlank() || shelf.isBlank()) ->
                         "Proveedor, zona y estante son obligatorios"
                     else -> null
                 }

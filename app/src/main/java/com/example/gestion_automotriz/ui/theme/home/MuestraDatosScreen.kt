@@ -2,6 +2,7 @@ package com.example.gestion_automotriz.ui.theme.home
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -16,7 +17,7 @@ fun MuestraDatosScreen(
     products: List<ProductEntity>,
     onOpenDrawer: () -> Unit,
     onEditProduct: (ProductEntity) -> Unit,
-    onDeleteProduct: (ProductEntity) -> Unit
+    onDeleteProduct: (ProductEntity) -> Unit,
 ) {
     var search by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("Todas") }
@@ -28,7 +29,7 @@ fun MuestraDatosScreen(
 
     val filteredProducts = products.filter { p ->
         val matchesSearch = p.name.contains(search, ignoreCase = true) || p.code.contains(search, ignoreCase = true)
-        val matchesCategory = selectedCategory == "Todas" || p.category.equals(selectedCategory, ignoreCase = true)
+        val matchesCategory = (selectedCategory == "Todas") || p.category.equals(selectedCategory, ignoreCase = true)
         matchesSearch && matchesCategory
     }
 
@@ -60,8 +61,8 @@ fun MuestraDatosScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             // Selector de Categoría
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                categories.take(4).forEach { cat ->
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(categories) { cat ->
                     FilterChip(
                         selected = selectedCategory == cat,
                         onClick = { selectedCategory = cat },

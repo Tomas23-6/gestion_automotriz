@@ -17,7 +17,7 @@ import com.example.gestion_automotriz.view.*
 fun AppNav(
     loginViewModel: LoginViewModel,
     inventoryViewModel: InventoryViewModel,
-    postViewModel: PostViewModel
+    postViewModel: PostViewModel,
 ) {
     val navController = rememberNavController()
     var editingProduct by remember { mutableStateOf<ProductEntity?>(null) }
@@ -106,10 +106,16 @@ fun AppNav(
         ) { backStackEntry ->
             val user = backStackEntry.arguments?.getString("user") ?: "Propietario"
             val lowStockProducts by inventoryViewModel.lowStockProducts.collectAsState()
+            val allProducts by inventoryViewModel.products.collectAsState()
             val providers by inventoryViewModel.providers.collectAsState()
 
             DrawerMenu(user = user, navController = navController) {
-                ReposicionScreen(lowStockProducts = lowStockProducts, providers = providers)
+                ReposicionScreen(
+                    lowStockProducts = lowStockProducts,
+                    allProducts = allProducts,
+                    providers = providers,
+                    onSeedMockData = inventoryViewModel::seedMockData
+                )
             }
         }
 

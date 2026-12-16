@@ -3,21 +3,25 @@ package com.example.gestion_automotriz.view
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.currentBackStackEntryAsState
 import kotlinx.coroutines.launch
 
 @Composable
 fun DrawerMenu(
     user: String,
     navController: NavController,
-    content: @Composable (openDrawer: () -> Unit) -> Unit
+    content: @Composable (openDrawer: () -> Unit) -> Unit,
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
 
     fun navigateTo(route: String) {
         scope.launch { drawerState.close() }
@@ -40,13 +44,41 @@ fun DrawerMenu(
                 )
                 HorizontalDivider()
 
-                NavigationDrawerItem(label = { Text("Consulta de Inventario") }, selected = false, onClick = { navigateTo("muestraDatos/$user") })
-                NavigationDrawerItem(label = { Text("Registrar Producto") }, selected = false, onClick = { navigateTo("productoForm/$user") })
-                NavigationDrawerItem(label = { Text("Registrar Movimiento") }, selected = false, onClick = { navigateTo("movimientoForm/$user") })
-                NavigationDrawerItem(label = { Text("Historial de Movimientos") }, selected = false, onClick = { navigateTo("historial/$user") })
-                NavigationDrawerItem(label = { Text("Módulo de Reposición") }, selected = false, onClick = { navigateTo("reposicion/$user") })
-                NavigationDrawerItem(label = { Text("Gestión de Proveedores") }, selected = false, onClick = { navigateTo("proveedores/$user") })
-                NavigationDrawerItem(label = { Text("Publicaciones API REST") }, selected = false, onClick = { navigateTo("publicaciones/$user") })
+                NavigationDrawerItem(
+                    label = { Text("Consulta de Inventario") },
+                    selected = currentRoute?.startsWith("muestraDatos") == true,
+                    onClick = { navigateTo("muestraDatos/$user") }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Registrar Producto") },
+                    selected = currentRoute?.startsWith("productoForm") == true,
+                    onClick = { navigateTo("productoForm/$user") }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Registrar Movimiento") },
+                    selected = currentRoute?.startsWith("movimientoForm") == true,
+                    onClick = { navigateTo("movimientoForm/$user") }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Historial de Movimientos") },
+                    selected = currentRoute?.startsWith("historial") == true,
+                    onClick = { navigateTo("historial/$user") }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Módulo de Reposición") },
+                    selected = currentRoute?.startsWith("reposicion") == true,
+                    onClick = { navigateTo("reposicion/$user") }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Gestión de Proveedores") },
+                    selected = currentRoute?.startsWith("proveedores") == true,
+                    onClick = { navigateTo("proveedores/$user") }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Publicaciones API REST") },
+                    selected = currentRoute?.startsWith("publicaciones") == true,
+                    onClick = { navigateTo("publicaciones/$user") }
+                )
 
                 Spacer(modifier = Modifier.weight(1f))
                 Button(
